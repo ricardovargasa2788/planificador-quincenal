@@ -4,6 +4,8 @@ Un presupuesto para quienes cobran por quincena. Le dice cuánto le queda **libr
 
 Funciona en el navegador, sin cuenta ni instalación. **Sus datos no salen de su equipo.**
 
+**[Abrir el planificador](https://ricardovargasa2788.github.io/planificador-quincenal/)** (celular o computadora)
+
 ## Así se ve
 
 ![Animación: anotar ingresos, pagos y gastos, y ver cuánto queda libre](imagenes/uso.gif)
@@ -14,7 +16,7 @@ Funciona en el navegador, sin cuenta ni instalación. **Sus datos no salen de su
 
 - Un solo número: cuánto puede gastar sin tocar sus pagos ni su ahorro, y cuánto es por día.
 - Ve qué pagos faltan en la quincena y los marca al pagarlos.
-- Nadie más ve sus datos: no hay cuenta, servidor ni publicidad.
+- Nadie más ve sus montos: no hay cuenta ni publicidad, y no se envían a ningún lado.
 
 | En la computadora | En el celular, con tema oscuro |
 | --- | --- |
@@ -22,11 +24,12 @@ Funciona en el navegador, sin cuenta ni instalación. **Sus datos no salen de su
 
 ## Usarlo
 
-1. **Code** → **Download ZIP**, y extráigalo.
-2. Abra `index.html` con doble clic.
-3. En **Ingresos y ahorro**, anote lo que recibe en cada quincena.
-4. En **Pagos**, agregue lo que paga todos los meses y su día.
-5. Anote sus gastos y marque los pagos que ya hizo.
+1. Abra **[el planificador](https://ricardovargasa2788.github.io/planificador-quincenal/)**. En el celular, puede agregarlo a la pantalla de inicio desde el menú del navegador.
+2. En **Ingresos y ahorro**, anote lo que recibe en cada quincena.
+3. En **Pagos**, agregue lo que paga todos los meses y su día.
+4. Anote sus gastos y marque los pagos que ya hizo.
+
+Si prefiere tenerlo en su equipo: **Code** → **Download ZIP**, extráigalo y abra `index.html`.
 
 ## Cómo se calcula
 
@@ -36,7 +39,7 @@ La primera quincena va del 1 al 15. La segunda, del 16 al último día.
 
 ## Sus datos
 
-- Se guardan solo en el navegador donde los anota. No pasan del celular a la computadora por sí solos.
+- Se guardan solo en el navegador donde los anota. GitHub, que aloja la página, puede registrar la visita, pero no recibe sus montos. No pasan del celular a la computadora por sí solos.
 - Se pierden si borra los datos del navegador o usa una ventana privada.
 - **Descargar copia** crea un archivo con sus montos. Trátelo como un documento privado.
 
