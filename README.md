@@ -29,7 +29,7 @@ Funciona en el navegador, sin cuenta ni instalación. **Sus datos no salen de su
 3. En **Pagos**, agregue lo que paga todos los meses y su día.
 4. Anote sus gastos y marque los pagos que ya hizo.
 
-Si prefiere tenerlo en su equipo: **Code** → **Download ZIP**, extráigalo y abra `index.html`.
+Si prefiere tenerlo en su equipo: descargue la [última versión](https://github.com/ricardovargasa2788/planificador-quincenal/releases/latest/download/planificador-quincenal.zip), extráigalo y abra `index.html`.
 
 ## Cómo se calcula
 
@@ -47,5 +47,7 @@ La primera quincena va del 1 al 15. La segunda, del 16 al último día.
 
 - Usa los mismos ingresos y pagos para todos los meses. Si cambia un monto, cambia también en las quincenas anteriores.
 - No incluye intereses, tarjetas ni impuestos. No es asesoría financiera.
+
+Vea qué cambió en cada versión en [CHANGELOG.md](CHANGELOG.md).
 
 Hecho con ayuda de Claude (Anthropic). Licencia [MIT](LICENSE).
