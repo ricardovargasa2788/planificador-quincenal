@@ -29,7 +29,7 @@ Funciona en el navegador, sin cuenta ni instalación. **Sus datos no salen de su
 3. En **Pagos**, agregue lo que paga todos los meses y su día.
 4. Anote sus gastos y marque los pagos que ya hizo.
 
-Si prefiere tenerlo en su equipo: descargue la [última versión](https://github.com/ricardovargasa2788/planificador-quincenal/releases/latest/download/planificador-quincenal.zip), extráigalo y abra `index.html`.
+Si prefiere tenerlo en su equipo: descargue la [última versión](https://github.com/ricardovargasa2788/planificador-quincenal/archive/refs/heads/main.zip), extráigalo y abra `index.html`.
 
 ## Cómo se calcula
 
