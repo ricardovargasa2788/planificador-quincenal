@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Planificador quincenal</title>
+<style>
+:root{--fondo:#f2f4ef;--hoja:#fff;--tinta:#1c2621;--gris:#5a665f;--linea:#d5dcd3;--verde:#1f5f46;--claro:#dcebe1;--rojo:#a83226;--sobre:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--fondo:#121815;--hoja:#1b2420;--tinta:#e6ede8;--gris:#a0ada5;--linea:#33403a;--verde:#7cc7a2;--claro:#21382e;--rojo:#f08a7c;--sobre:#0e1a14;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
+h1{font-size:1.3rem;margin:0}h2{font-size:1.05rem;margin:0}p{margin:0}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
+section{background:var(--hoja);border:1px solid var(--linea);border-radius:8px;padding:16px;display:grid;gap:12px}
+#resumen{border-top:4px solid var(--verde)}
+.grande{font-size:2.4rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.neg{color:var(--rojo)}.gris{color:var(--gris);font-size:.9rem}
+dl{margin:0;display:grid;gap:4px}dl div{display:flex;justify-content:space-between}dd{margin:0;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--linea)}
+li .txt{flex:1;min-width:0;overflow-wrap:anywhere}li .num{font-variant-numeric:tabular-nums}
+li.listo .txt,li.listo .num{color:var(--gris);text-decoration:line-through}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--gris)}
+input,select,button{font:inherit;min-height:44px;border-radius:6px;border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);padding:8px 10px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--verde);flex:none}
+button{cursor:pointer;width:auto}button.pri{background:var(--verde);color:var(--sobre);border-color:var(--verde);font-weight:600}
+button.quitar{border:0;color:var(--gris);min-width:44px;background:none}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.botones{display:flex;flex-wrap:wrap;gap:8px}#msg:not(:empty){background:var(--claro);padding:10px 12px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Planificador quincenal</h1>
+  <p id="msg" role="status"></p>
+
+  <section id="resumen" aria-labelledby="tit">
+    <div class="fila">
+      <button id="ant" aria-label="Quincena anterior">←</button>
+      <h2 id="tit"></h2>
+      <button id="sig" aria-label="Quincena siguiente">→</button>
+    </div>
+    <div><p class="grande" id="libre"></p><p class="gris" id="sub"></p></div>
+    <dl id="cuentas"></dl>
+  </section>
+
+  <section>
+    <h2>Pagos de esta quincena</h2>
+    <p class="gris" id="falta"></p>
+    <ul id="pagos"></ul>
+    <form id="fPago">
+      <label>Pago<input name="nombre" maxlength="60" required placeholder="Electricidad"></label>
+      <label>Monto<input name="monto" type="number" min="0.01" step="any" inputmode="decimal" required></label>
+      <label>Día del mes<input name="dia" type="number" min="1" max="31" required></label>
+      <button class="pri">Agregar pago</button>
+    </form>
+    <p class="gris">Se repite cada mes. Del día 1 al 15 va en la primera quincena; del 16 en adelante, en la segunda.</p>
+  </section>
+
+  <section>
+    <h2>Gastos</h2>
+    <form id="fGasto">
+      <label>Monto<input name="monto" type="number" min="0.01" step="any" inputmode="decimal" required></label>
+      <label>Detalle<input name="detalle" maxlength="60" placeholder="Almuerzo"></label>
+      <label>Fecha<input name="fecha" type="date" required></label>
+      <button class="pri">Anotar gasto</button>
+    </form>
+    <ul id="gastos"></ul>
+  </section>
+
+  <section>
+    <h2>Ingresos y ahorro</h2>
+    <form id="fConf">
+      <label>Ingreso, 1.ª quincena<input name="q1" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Ingreso, 2.ª quincena<input name="q2" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Ahorro por quincena<input name="ahorro" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Moneda<select name="moneda"><option value="CRC">Colón (₡)</option><option value="USD">Dólar (US$)</option><option value="MXN">Peso mexicano</option><option value="COP">Peso colombiano</option><option value="GTQ">Quetzal</option><option value="HNL">Lempira</option><option value="NIO">Córdoba</option><option value="PEN">Sol</option><option value="EUR">Euro (€)</option></select></label>
+      <button class="pri">Guardar</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Sus datos</h2>
+    <p class="gris">Se guardan solo en este navegador. Nadie más los ve, pero se pierden si borra los datos del navegador. Descargue una copia de vez en cuando.</p>
+    <div class="botones">
+      <button id="bajar">Descargar copia</button>
+      <button id="subir">Restaurar copia</button>
+      <button id="borrar">Borrar todo</button>
+    </div>
+    <input id="archivo" type="file" accept="application/json" hidden>
+  </section>
+</main>
+
+<script>
+'use strict';
+const LLAVE = 'planificador-quincenal';
+const $ = id => document.getElementById(id);
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const vacio = () => ({ v: 1, conf: { q1: 0, q2: 0, ahorro: 0, moneda: 'CRC' }, pagos: [], pagados: {}, gastos: [] });
+const dos = n => String(n).padStart(2, '0');
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const suma = l => l.reduce((t, x) => t + x.monto, 0);
+
+function hoy() { const d = new Date(); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; }
+function decir(t) { $('msg').textContent = t; }
+
+// Revisa todo lo que entra, también las copias restauradas.
+function limpiar(x) {
+  if (!x || typeof x !== 'object' || x.v !== 1) throw new Error('formato');
+  const num = n => { n = Number(n); return Number.isFinite(n) && n >= 0 ? n : 0; };
+  const txt = s => String(s ?? '').slice(0, 60);
+  const r = vacio(), c = x.conf || {};
+  r.conf = { q1: num(c.q1), q2: num(c.q2), ahorro: num(c.ahorro), moneda: /^[A-Z]{3}$/.test(c.moneda) ? c.moneda : 'CRC' };
+  r.pagos = (Array.isArray(x.pagos) ? x.pagos : []).map(p => ({ id: txt(p.id) || id(), nombre: txt(p.nombre), monto: num(p.monto), dia: Math.min(31, Math.max(1, Math.round(num(p.dia)))) }));
+  r.gastos = (Array.isArray(x.gastos) ? x.gastos : []).filter(g => /^\d{4}-\d\d-\d\d$/.test(g.fecha)).map(g => ({ id: txt(g.id) || id(), fecha: g.fecha, detalle: txt(g.detalle), monto: num(g.monto) }));
+  for (const k of Object.keys(x.pagados || {})) if (/^\d{4}-\d\d\|/.test(k) && x.pagados[k]) r.pagados[k] = true;
+  return r;
+}
+
+let datos = vacio(), guardaBien = true;
+try { const t = localStorage.getItem(LLAVE); if (t) datos = limpiar(JSON.parse(t)); }
+catch { guardaBien = false; decir('No se pudieron leer los datos guardados. Si tiene una copia, restáurela antes de anotar algo.'); }
+
+function guardar() {
+  try { localStorage.setItem(LLAVE, JSON.stringify(datos)); guardaBien = true; }
+  catch { decir('Este navegador no está guardando los datos. Descargue una copia antes de cerrar.'); }
+  pintar();
+}
+
+const h = hoy();
+let ver = { a: +h.slice(0, 4), m: +h.slice(5, 7), q: +h.slice(8) <= 15 ? 1 : 2 };
+const mes = () => `${ver.a}-${dos(ver.m)}`;
+const ultimo = () => new Date(ver.a, ver.m, 0).getDate();
+const rango = () => ver.q === 1 ? [1, 15] : [16, ultimo()];
+function mover(d) {
+  if (d > 0) { if (ver.q === 1) ver.q = 2; else { ver.q = 1; if (++ver.m > 12) { ver.m = 1; ver.a++; } } }
+  else { if (ver.q === 2) ver.q = 1; else { ver.q = 2; if (--ver.m < 1) { ver.m = 12; ver.a--; } } }
+  pintar();
+}
+function plata(n) {
+  try { return new Intl.NumberFormat('es-CR', { style: 'currency', currency: datos.conf.moneda, maximumFractionDigits: n % 1 ? 2 : 0, minimumFractionDigits: 0 }).format(n); }
+  catch { return datos.conf.moneda + ' ' + n; }
+}
+function nodo(tag, clase, texto) { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+function botonQuitar(que, fn) { const b = nodo('button', 'quitar', '✕'); b.type = 'button'; b.setAttribute('aria-label', 'Quitar ' + que); b.onclick = () => { if (confirm(`¿Quitar "${que}"?`)) fn(); }; return b; }
+
+function pintar() {
+  const [ini, fin] = rango(), c = datos.conf;
+  $('tit').textContent = `${ini} al ${fin} de ${MESES[ver.m - 1]} de ${ver.a}`;
+  const pagos = datos.pagos.filter(p => (p.dia <= 15 ? 1 : 2) === ver.q).sort((a, b) => a.dia - b.dia);
+  const gastos = datos.gastos.filter(g => g.fecha.startsWith(mes()) && +g.fecha.slice(8) >= ini && +g.fecha.slice(8) <= fin).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const ingreso = ver.q === 1 ? c.q1 : c.q2;
+  const libre = ingreso - suma(pagos) - c.ahorro - suma(gastos);
+
+  $('libre').textContent = plata(libre);
+  $('libre').classList.toggle('neg', libre < 0);
+  const hh = hoy(), actual = hh.startsWith(mes()) && +hh.slice(8) >= ini && +hh.slice(8) <= fin;
+  const quedan = actual ? fin - +hh.slice(8) + 1 : 0;
+  $('sub').textContent = !ingreso ? 'Empiece por anotar sus ingresos, más abajo.'
+    : libre < 0 ? 'Le falta dinero para cubrir esta quincena.'
+    : actual ? `Libre para gastar: ${plata(Math.floor(libre / quedan))} por día, ${quedan === 1 ? 'queda 1 día' : `quedan ${quedan} días`}.`
+    : 'Libre en esta quincena.';
+
+  $('cuentas').replaceChildren(...[['Ingreso', ingreso], ['Pagos', -suma(pagos)], ['Ahorro', -c.ahorro], ['Gastos', -suma(gastos)]].map(([k, v]) => {
+    const d = nodo('div'); d.append(nodo('dt', '', k), nodo('dd', '', plata(v || 0))); return d; }));
+
+  const pagado = p => !!datos.pagados[`${mes()}|${p.id}`];
+  $('falta').textContent = pagos.length ? `Falta pagar: ${plata(suma(pagos.filter(p => !pagado(p))))}` : 'Todavía no hay pagos en esta quincena.';
+  $('pagos').replaceChildren(...pagos.map(p => {
+    const li = nodo('li', pagado(p) ? 'listo' : ''), x = nodo('input');
+    x.type = 'checkbox'; x.checked = pagado(p); x.setAttribute('aria-label', `Pagado: ${p.nombre}`);
+    x.onchange = () => { const k = `${mes()}|${p.id}`; if (x.checked) datos.pagados[k] = true; else delete datos.pagados[k]; guardar(); };
+    li.append(x, nodo('span', 'txt', `${p.nombre} · día ${Math.min(p.dia, ultimo())}`), nodo('span', 'num', plata(p.monto)),
+      botonQuitar(p.nombre, () => { datos.pagos = datos.pagos.filter(y => y.id !== p.id); guardar(); }));
+    return li; }));
+  $('gastos').replaceChildren(...gastos.map(g => {
+    const li = nodo('li'), t = g.detalle || 'Gasto';
+    li.append(nodo('span', 'txt', `${t} · ${+g.fecha.slice(8)}/${+g.fecha.slice(5, 7)}`), nodo('span', 'num', plata(g.monto)),
+      botonQuitar(t, () => { datos.gastos = datos.gastos.filter(y => y.id !== g.id); guardar(); }));
+    return li; }));
+  for (const k of ['q1', 'q2', 'ahorro', 'moneda']) if (document.activeElement?.form !== $('fConf')) $('fConf').elements[k].value = c[k] || '';
+}
+
+$('ant').onclick = () => mover(-1);
+$('sig').onclick = () => mover(1);
+$('fPago').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
+  datos.pagos.push({ id: id(), nombre: f.nombre.value.trim() || 'Pago', monto: +f.monto.value, dia: +f.dia.value });
+  decir(`Pago agregado a la ${+f.dia.value <= 15 ? 'primera' : 'segunda'} quincena.`); e.target.reset(); guardar(); };
+$('fGasto').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
+  datos.gastos.push({ id: id(), fecha: f.fecha.value, detalle: f.detalle.value.trim(), monto: +f.monto.value });
+  decir('Gasto anotado.'); e.target.reset(); f.fecha.value = hoy(); guardar(); };
+$('fConf').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
+  datos.conf = { q1: +f.q1.value || 0, q2: +f.q2.value || 0, ahorro: +f.ahorro.value || 0, moneda: f.moneda.value };
+  decir('Guardado.'); document.activeElement?.blur(); guardar(); };
+$('bajar').onclick = () => { const a = nodo('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
+  a.download = `planificador-${hoy()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('subir').onclick = () => $('archivo').click();
+$('archivo').onchange = async e => { const a = e.target.files[0]; e.target.value = ''; if (!a) return;
+  try { const n = limpiar(JSON.parse(await a.text())); if (!confirm('Esto reemplaza lo que hay en este navegador. ¿Continuar?')) return; datos = n; decir('Copia restaurada.'); guardar(); }
+  catch { decir('Ese archivo no es una copia de este planificador. No se cambió nada.'); } };
+$('borrar').onclick = () => { if (confirm('¿Borrar todos los datos de este navegador? No se puede deshacer.')) { datos = vacio(); decir('Datos borrados.'); guardar(); } };
+$('fGasto').elements.fecha.value = hoy();
+pintar();
+</script>
+</body>
+</html>
