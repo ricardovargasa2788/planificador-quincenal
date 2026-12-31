@@ -2,15 +2,21 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Planificador quincenal</title>
+<meta name="description" content="Le dice cuánto le queda libre en la quincena. Sus montos no salen de su equipo.">
+<meta name="theme-color" content="#1f5f46">
+<meta name="apple-mobile-web-app-title" content="Quincena">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-180.png">
 <style>
 :root{--fondo:#f2f4ef;--hoja:#fff;--tinta:#1c2621;--gris:#5a665f;--linea:#d5dcd3;--verde:#1f5f46;--claro:#dcebe1;--rojo:#a83226;--sobre:#fff;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--fondo:#121815;--hoja:#1b2420;--tinta:#e6ede8;--gris:#a0ada5;--linea:#33403a;--verde:#7cc7a2;--claro:#21382e;--rojo:#f08a7c;--sobre:#0e1a14;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
+main{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
 h1{font-size:1.3rem;margin:0}h2{font-size:1.05rem;margin:0}p{margin:0}
 .fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
 section{background:var(--hoja);border:1px solid var(--linea);border-radius:8px;padding:16px;display:grid;gap:12px}
@@ -29,6 +35,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--v
 button{cursor:pointer;width:auto}button.pri{background:var(--verde);color:var(--sobre);border-color:var(--verde);font-weight:600}
 button.quitar{border:0;color:var(--gris);min-width:44px;background:none}
 :focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+[hidden]{display:none!important}ol{margin:0;padding-left:1.4em}ol:empty{display:none}ol li{display:list-item;border:0;padding:3px 0}
 .botones{display:flex;flex-wrap:wrap;gap:8px}#msg:not(:empty){background:var(--claro);padding:10px 12px;border-radius:6px}
 </style>
 </head>
@@ -80,6 +87,13 @@ button.quitar{border:0;color:var(--gris);min-width:44px;background:none}
       <label>Moneda<select name="moneda"><option value="CRC">Colón (₡)</option><option value="USD">Dólar (US$)</option><option value="MXN">Peso mexicano</option><option value="COP">Peso colombiano</option><option value="GTQ">Quetzal</option><option value="HNL">Lempira</option><option value="NIO">Córdoba</option><option value="PEN">Sol</option><option value="EUR">Euro (€)</option></select></label>
       <button class="pri">Guardar</button>
     </form>
+  </section>
+
+  <section id="instalar" hidden>
+    <h2>Instalar como app</h2>
+    <p class="gris">Queda con su ícono y abre sin internet.</p>
+    <button class="pri" id="btnInstalar" hidden>Instalar</button>
+    <ol class="gris" id="pasos"></ol>
   </section>
 
   <section>
@@ -195,7 +209,12 @@ $('fGasto').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
 $('fConf').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
   datos.conf = { q1: +f.q1.value || 0, q2: +f.q2.value || 0, ahorro: +f.ahorro.value || 0, moneda: f.moneda.value };
   decir('Guardado.'); document.activeElement?.blur(); guardar(); };
-$('bajar').onclick = () => { const a = nodo('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+$('bajar').onclick = async () => {
+  // En la app de iPhone no hay descargas normales: se usa el menú Compartir.
+  if (instalada) try { const f = new File([JSON.stringify(datos, null, 1)], `planificador-${hoy()}.json`, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = nodo('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
   a.download = `planificador-${hoy()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $('subir').onclick = () => $('archivo').click();
 $('archivo').onchange = async e => { const a = e.target.files[0]; e.target.value = ''; if (!a) return;
@@ -204,6 +223,32 @@ $('archivo').onchange = async e => { const a = e.target.files[0]; e.target.value
 $('borrar').onclick = () => { if (confirm('¿Borrar todos los datos de este navegador? No se puede deshacer.')) { datos = vacio(); decir('Datos borrados.'); guardar(); } };
 $('fGasto').elements.fecha.value = hoy();
 pintar();
+
+// Una app puede quedar abierta varios días: al volver, se pone en la fecha de hoy.
+let dia = hoy();
+document.addEventListener('visibilitychange', () => { const n = hoy(); if (document.hidden || n === dia) return;
+  dia = n; ver = { a: +n.slice(0, 4), m: +n.slice(5, 7), q: +n.slice(8) <= 15 ? 1 : 2 }; $('fGasto').elements.fecha.value = n; pintar(); });
+// Si está abierta en dos lugares, que uno no borre lo que anotó el otro.
+addEventListener('storage', e => { if (e.key !== LLAVE && e.key !== null) return; try { datos = e.newValue ? limpiar(JSON.parse(e.newValue)) : vacio(); pintar(); } catch { } });
+
+// Instalar. Solo aplica en la página publicada, no al abrir el archivo desde una carpeta.
+if (location.protocol === 'https:' || location.hostname === 'localhost') {
+  navigator.serviceWorker?.register('sw.js').catch(() => { });
+  if (instalada) navigator.storage?.persist?.().catch(() => { });
+  const ua = navigator.userAgent, pasos = l => { $('pasos').replaceChildren(...l.map(x => nodo('li', '', x))); $('instalar').hidden = false; };
+  const iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // A quien entra por primera vez se lo muestra arriba, antes de que anote algo.
+  if (!datos.pagos.length && !datos.gastos.length && !datos.conf.q1 && !datos.conf.q2) $('resumen').after($('instalar'));
+  if (!instalada) {
+    if (iphone) pasos(['Abra esta página en Safari.', 'Toque Compartir y luego Agregar a inicio.', 'Abra la app nueva y anote ahí sus datos: no se pasan solos desde Safari. Si ya anotó algo, descargue una copia y restáurela en la app.']);
+    else if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Firefox/.test(ua)) pasos(['En Safari, abra el menú Archivo.', 'Elija Agregar al Dock.', 'Si ya anotó algo aquí, descargue una copia y restáurela en la app.']);
+    else if (/Android/.test(ua)) pasos(['Abra el menú del navegador (⋮).', 'Toque Agregar a pantalla principal o Instalar app.']);
+  }
+  let aviso;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; $('pasos').replaceChildren(); $('instalar').hidden = $('btnInstalar').hidden = false; });
+  $('btnInstalar').onclick = async () => { if (!aviso) return; aviso.prompt(); const r = await aviso.userChoice; aviso = null; if (r.outcome === 'accepted') $('instalar').hidden = true; else $('btnInstalar').hidden = true; };
+  addEventListener('appinstalled', () => { $('instalar').hidden = true; });
+}
 </script>
 </body>
 </html>

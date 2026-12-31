@@ -24,12 +24,25 @@ Funciona en el navegador, sin cuenta ni instalación. **Sus datos no salen de su
 
 ## Usarlo
 
-1. Abra **[el planificador](https://ricardovargasa2788.github.io/planificador-quincenal/)**. En el celular, puede agregarlo a la pantalla de inicio desde el menú del navegador.
+1. Abra **[el planificador](https://ricardovargasa2788.github.io/planificador-quincenal/)** o [instálelo como app](#instalarlo-como-app).
 2. En **Ingresos y ahorro**, anote lo que recibe en cada quincena.
 3. En **Pagos**, agregue lo que paga todos los meses y su día.
 4. Anote sus gastos y marque los pagos que ya hizo.
 
 Si prefiere tenerlo en su equipo: descargue la [última versión](https://github.com/ricardovargasa2788/planificador-quincenal/archive/refs/heads/main.zip), extráigalo y abra `index.html`.
+
+## Instalarlo como app
+
+Es gratis y no usa ninguna tienda. Abra **[el planificador](https://ricardovargasa2788.github.io/planificador-quincenal/)** y siga los pasos de su equipo:
+
+| Equipo | Cómo |
+| --- | --- |
+| **Android** | En Chrome, toque **Instalar**. Si no aparece: menú **⋮** → **Agregar a pantalla principal** |
+| **iPhone o iPad** | En Safari: **Compartir** → **Agregar a inicio** |
+| **Windows** | En Edge o Chrome, toque **Instalar** |
+| **Mac** | En Safari: **Archivo** → **Agregar al Dock**. En Chrome, toque **Instalar** |
+
+**En iPhone y en Safari para Mac, instale primero y anote después.** La app no ve lo que anotó en Safari. Si ya anotó algo: **Descargar copia** en Safari y **Restaurar copia** en la app.
 
 ## Cómo se calcula
 
@@ -41,6 +54,7 @@ La primera quincena va del 1 al 15. La segunda, del 16 al último día.
 
 - Se guardan solo en el navegador donde los anota. GitHub, que aloja la página, puede registrar la visita, pero no recibe sus montos. No pasan del celular a la computadora por sí solos.
 - Se pierden si borra los datos del navegador o usa una ventana privada.
+- Lea la [política de privacidad](PRIVACIDAD.md).
 - **Descargar copia** crea un archivo con sus montos. Trátelo como un documento privado.
 
 ## Límites

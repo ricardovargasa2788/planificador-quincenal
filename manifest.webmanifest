@@ -1,0 +1,22 @@
+{
+  "id": "/planificador-quincenal/",
+  "name": "Planificador quincenal",
+  "short_name": "Quincena",
+  "description": "Le dice cuánto le queda libre en la quincena. Sus montos no salen de su equipo.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f4ef",
+  "theme_color": "#1f5f46",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/adaptable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "imagenes/celular.png", "sizes": "390x800", "type": "image/png", "form_factor": "narrow", "label": "En el celular" },
+    { "src": "imagenes/computadora.png", "sizes": "760x800", "type": "image/png", "form_factor": "wide", "label": "En la computadora" }
+  ]
+}
